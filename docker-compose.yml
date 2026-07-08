@@ -1,0 +1,60 @@
+services:
+  preparator:
+    build: .
+    volumes:
+      - .:/app
+    command: bash -c "rm -f splits/* && ./split_entrada.sh"
+
+
+  mapper:
+    build: .
+    volumes:
+      - .:/app
+    command:  python mapper.py splits/part_00.txt 
+    depends_on:
+      preparator:
+        condition: service_completed_successfully
+
+
+  mapper2:
+    build: .
+    volumes:
+      - .:/app
+    command:  python mapper.py splits/part_01.txt
+    depends_on:
+      preparator:
+        condition: service_completed_successfully
+
+
+  mapper3:
+    build: .
+    volumes:
+      - .:/app
+    command:  python mapper.py splits/part_02.txt
+    depends_on:
+      preparator:
+        condition: service_completed_successfully
+
+  mapper4:
+    build: .
+    volumes:
+      - .:/app
+    command:  python mapper.py splits/part_03.txt
+    depends_on:
+      preparator:
+        condition: service_completed_successfully
+
+  reducer:
+    build: .
+    volumes:
+      - .:/app
+    command:  python reducer.py
+    depends_on:
+      mapper:
+        condition: service_completed_successfully
+      mapper2:
+        condition: service_completed_successfully
+      mapper3:
+        condition: service_completed_successfully
+      mapper4:
+        condition: service_completed_successfully
